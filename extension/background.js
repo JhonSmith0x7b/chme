@@ -31,5 +31,5 @@ chrome.commands.onCommand.addListener((command, tab) => {
   if (command !== "toggle-last-tab") return;
   pending = pending
     .then(() => toggleLastTab(tab?.windowId))
-    .catch(error => console.warn("ChMe 切换标签页失败", error));
+    .catch(error => console.warn("ChMe could not switch tabs", error));
 });

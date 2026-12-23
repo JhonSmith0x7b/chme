@@ -19,9 +19,9 @@
 
 ## 打包与发布
 
-运行 `python3 scripts/package.py` 可生成 `dist/ChMe-0.1.0.zip`。只需 Python 3.9 或更高版本。ZIP 根目录包含清单、后台脚本和图标。
+运行 `python3 scripts/package.py` 可根据清单版本生成 `dist/ChMe-<版本号>.zip`。只需 Python 3.9 或更高版本。ZIP 根目录包含清单、后台脚本和图标。详见[隐私说明](./PRIVACY.md)。
 
-推送到 `main` 或创建拉取请求时，[GitHub Actions](https://github.com/JhonSmith0x7b/chme/actions/workflows/chme.yml) 会打包并测试解压后的扩展，成功后可直接下载 ZIP。推送 `v0.1.1` 这样的三段式版本标签会把包内版本自动改为 `0.1.1`，不回写源码。未开启商店提交时，标签也只触发测试和打包。
+推送到 `main` 或创建拉取请求时，[GitHub Actions](https://github.com/JhonSmith0x7b/chme/actions/workflows/chme.yml) 会打包并测试解压后的扩展，成功后可直接下载 ZIP。推送 `v0.1.2` 这样的三段式版本标签会把包内版本自动改为 `0.1.2`，不回写源码。未开启商店提交时，标签也只触发测试和打包。
 
 ### 首次上架
 
@@ -47,7 +47,7 @@
 | `CWS_EXTENSION_ID` | 商店分配的 32 位扩展 ID |
 | `CWS_ENABLED` | `true` |
 
-接下来从要发布的提交创建并推送更高版本的标签，例如 `git tag v0.1.1` 和 `git push origin v0.1.1`。测试通过后，工作流通过[商店 API v2](https://developer.chrome.com/docs/webstore/using-api) 上传已测试的 ZIP 并提交审核。请勿同时在后台替换草稿。审核通过后按商店现有的可见性设置发布。工作流显示 `PENDING_REVIEW` 时仍在等待审核。
+接下来从要发布的提交创建并推送更高版本的标签，例如 `git tag v0.1.2` 和 `git push origin v0.1.2`。测试通过后，工作流通过[商店 API v2](https://developer.chrome.com/docs/webstore/using-api) 上传已测试的 ZIP 并提交审核。请勿同时在后台替换草稿。审核通过后按商店现有的可见性设置发布。工作流显示 `PENDING_REVIEW` 时仍在等待审核。
 
 ## 测试
 
