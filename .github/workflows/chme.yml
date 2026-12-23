@@ -1,0 +1,78 @@
+name: ChMe
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      package: ${{ steps.package.outputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Package extension
+        id: package
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            package=$(python3 scripts/package.py --tag "$GITHUB_REF_NAME")
+          else
+            package=$(python3 scripts/package.py)
+          fi
+          echo "name=$(basename "$package")" >> "$GITHUB_OUTPUT"
+          unzip -q "$package" -d "$RUNNER_TEMP/chme"
+      - name: Test packaged extension in Chrome for Testing
+        env:
+          CHME_EXTENSION: ${{ runner.temp }}/chme
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install playwright==1.58.0
+          .venv/bin/python -m playwright install --with-deps --no-shell chromium
+          .venv/bin/python -m unittest discover -s tests -v
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/${{ steps.package.outputs.name }}
+          archive: false
+          if-no-files-found: error
+
+  submit:
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && vars.CWS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: chrome-web-store
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.build.outputs.package }}
+          path: dist
+          skip-decompress: true
+      - id: auth
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          create_credentials_file: false
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+      - name: Upload and submit for review
+        env:
+          CWS_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+          PACKAGE: ${{ needs.build.outputs.package }}
+        run: python3 scripts/publish.py "dist/$PACKAGE" "$GITHUB_REF_NAME"
