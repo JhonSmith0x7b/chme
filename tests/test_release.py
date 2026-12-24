@@ -19,6 +19,9 @@ class ReleaseTest(unittest.TestCase):
         with ZipFile(self.package) as archive:
             manifest = json.loads(archive.read("manifest.json"))
             self.assertEqual(manifest["version"], "1.2.3")
+            for entry in manifest["content_scripts"]:
+                for script in entry["js"]:
+                    self.assertTrue(archive.read(script))
             self.assertIsNone(archive.testzip())
         for tag in ["v01.2.3", "v65536.2.3", "v0.0.0", "v1.2.3-beta", "1.2.3"]:
             with self.subTest(tag=tag), self.assertRaises(ValueError):

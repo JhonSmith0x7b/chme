@@ -22,9 +22,10 @@ def build(tag=None, output=ROOT / "dist"):
         raise ValueError("Version components must be 0–65535 and cannot all be zero")
     manifest["version"] = version
 
-    # Only ship the worker and icons declared in the manifest.
+    # Only ship the runtime files declared in the manifest.
     files = {"manifest.json": (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode()}
-    for name in [manifest["background"]["service_worker"], *manifest["icons"].values()]:
+    scripts = [name for entry in manifest.get("content_scripts", []) for name in entry["js"]]
+    for name in [manifest["background"]["service_worker"], *scripts, *manifest["icons"].values()]:
         files[name] = (source / name).read_bytes()
 
     package = output / f"ChMe-{version}.zip"

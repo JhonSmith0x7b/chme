@@ -1,26 +1,40 @@
 {
   "manifest_version": 3,
   "name": "ChMe",
-  "version": "0.1.1",
+  "version": "0.3.0",
   "minimum_chrome_version": "121",
-  "description": "Press Ctrl+Q to switch between the two most recently used tabs in the current window.",
+  "description": "Tap Ctrl+Q to switch back, or hold Ctrl and press Q to cycle through recent tabs in this window.",
   "icons": {
     "16": "icons/16.png",
     "32": "icons/32.png",
     "48": "icons/48.png",
     "128": "icons/128.png"
   },
-  "permissions": ["storage"],
+  "permissions": ["storage", "tabs", "favicon", "activeTab", "scripting"],
   "background": {
     "service_worker": "background.js"
   },
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*"],
+    "run_at": "document_start",
+    "all_frames": true,
+    "match_origin_as_fallback": true,
+    "js": ["switcher.js"]
+  }],
   "commands": {
     "toggle-last-tab": {
       "suggested_key": {
         "default": "Ctrl+Q",
         "mac": "MacCtrl+Q"
       },
-      "description": "Switch to the last used tab"
+      "description": "Switch back or cycle through recent tabs"
+    },
+    "cycle-backward": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Q",
+        "mac": "MacCtrl+Shift+Q"
+      },
+      "description": "Cycle through recent tabs in reverse"
     }
   }
 }
